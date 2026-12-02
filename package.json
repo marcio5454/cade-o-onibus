@@ -1,0 +1,15 @@
+{
+  "name": "cade-o-onibus",
+  "version": "1.0.0",
+  "description": "Mapa com a posição dos ônibus em tempo real (Rio de Janeiro primeiro).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/teste.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "gtfs-realtime-bindings": "^3.0.0"
+  }
+}

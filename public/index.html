@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadê o Ônibus</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Cadê o Ônibus</h1>
+  <form id="busca">
+    <select id="fonte" aria-label="Cidade e meio de transporte"></select>
+    <input id="linha" list="linhas" placeholder="Linha (ex.: 474)" autocomplete="off" aria-label="Linha">
+    <datalist id="linhas"></datalist>
+    <button type="submit">Buscar</button>
+    <button type="button" id="limpar">Todas</button>
+    <button type="button" id="local" title="Minha localização">📍</button>
+  </form>
+  <p id="info">Carregando…</p>
+</header>
+<div id="mapa"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
