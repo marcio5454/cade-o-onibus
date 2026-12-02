@@ -3,7 +3,7 @@ const { transit_realtime: rt } = require('gtfs-realtime-bindings');
 const estatico = require('./gtfsEstatico');
 
 const tem = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
-const CACHE_MS = 20 * 1000; // a prefeitura atualiza a cada 30-60 s
+const CACHE_MS = 4 * 1000; // guarda a última leitura por 4 s para não sobrecarregar a prefeitura
 const cache = new Map(); // fonte.id -> { quando, veiculos }
 
 function decodificar(buffer, dic = { rotas: {}, viagens: {} }) {

@@ -19,7 +19,7 @@ function lerCsv(texto) {
   }
   if (campo !== '' || linha.length) { linha.push(campo); linhas.push(linha); }
   if (!linhas.length) return [];
-  const cab = linhas[0].map((h) => h.replace(/^﻿/, '').trim());
+  const cab = linhas[0].map((h) => h.replace(/^\uFEFF/, '').trim());
   return linhas.slice(1).map((l) => Object.fromEntries(cab.map((h, i) => [h, l[i] ?? ''])));
 }
 module.exports = { lerCsv };

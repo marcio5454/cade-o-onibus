@@ -1,5 +1,4 @@
 {
-  const ATUALIZAR_MS = 30000;
   const $ = (id) => document.getElementById(id);
   const mapa = L.map('mapa', { preferCanvas: true }).setView([-22.9068, -43.1729], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -9,6 +8,10 @@
   let fontes = [], linhaAtual = '', timer = null, primeiraVez = true;
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const lembrar = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  const OPCOES = [5, 10, 15, 30, 60];
+  let segundos = OPCOES.includes(Number(lembrar('segundos'))) ? Number(lembrar('segundos')) : 5;
+  $('intervalo').innerHTML = OPCOES.map((n) => `<option value="${n}">${n} s</option>`).join('');
+  $('intervalo').value = String(segundos);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hora = (ms) => (ms ? new Date(ms).toLocaleTimeString('pt-BR') : '—');
@@ -30,24 +33,35 @@
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro || r.status);
       desenhar(d.veiculos);
-      $('info').textContent = `${d.total} veículo(s)${linhaAtual ? ' na linha ' + linhaAtual : ''} · atualizado às ${new Date().toLocaleTimeString('pt-BR')} · atualiza a cada 30 s`;
+      $('info').textContent = `${d.total} veículo(s)${linhaAtual ? ' na linha ' + linhaAtual : ''} · atualizado às ${new Date().toLocaleTimeString('pt-BR')} · atualiza a cada ${segundos} s`;
       if (!linhaAtual) preencherLinhas(d.veiculos);
     } catch (e) {
-      $('info').textContent = 'Erro ao buscar dados: ' + e.message + ' (tento de novo em 30 s)';
+      $('info').textContent = 'Erro ao buscar dados: ' + e.message + ' (tento de novo em ' + segundos + ' s)';
     }
   }
 
+  // Mantém aberto o balão do ônibus que você está olhando quando o mapa se atualiza.
+  let aberto = null, redesenhando = false;
+  mapa.on('popupopen', (e) => { aberto = e.popup._source && e.popup._source.veiculoId; });
+  mapa.on('popupclose', () => { if (!redesenhando) aberto = null; });
+
   function desenhar(veiculos) {
+    redesenhando = true;
     camada.clearLayers();
     const pontos = [];
+    let reabrir = null;
     for (const v of veiculos) {
       const p = [v.lat, v.lon];
       pontos.push(p);
       const m = linhaAtual
         ? L.marker(p, { icon: L.divIcon({ className: '', html: `<div class="rotulo">${esc(v.linha)}</div>`, iconSize: null }) })
         : L.circleMarker(p, { radius: 5, weight: 1, color: '#fff', fillColor: v.cor || '#e63946', fillOpacity: 0.9 });
-      m.bindPopup(popup(v)).addTo(camada);
+      m.veiculoId = v.id;
+      m.bindPopup(popup(v), { autoPan: v.id !== aberto }).addTo(camada);
+      if (v.id === aberto) reabrir = m;
     }
+    if (reabrir) reabrir.openPopup();
+    redesenhando = false;
     if (linhaAtual && primeiraVez && pontos.length) mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 15 });
     primeiraVez = false;
   }
@@ -62,10 +76,11 @@
     clearInterval(timer);
     primeiraVez = true;
     carregar();
-    timer = setInterval(carregar, ATUALIZAR_MS);
+    timer = setInterval(carregar, segundos * 1000);
   }
 
   $('busca').addEventListener('submit', (e) => { e.preventDefault(); linhaAtual = $('linha').value.trim().toUpperCase(); iniciar(); });
+  $('intervalo').addEventListener('change', () => { segundos = Number($('intervalo').value); guardar('segundos', segundos); iniciar(); });
   $('limpar').addEventListener('click', () => { $('linha').value = ''; linhaAtual = ''; iniciar(); });
   $('fonte').addEventListener('change', () => {
     const f = fontes.find((x) => x.id === $('fonte').value);

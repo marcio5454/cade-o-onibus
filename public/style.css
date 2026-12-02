@@ -11,3 +11,4 @@ button{cursor:pointer;background:#13242e;color:#fff;border:0}
 #info{margin:6px 0 0;font-size:13px}
 #mapa{flex:1}
 .rotulo{background:#13242e;color:#fff;border-radius:6px;padding:1px 5px;font-weight:700;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 3px #0006;text-align:center}
+.config{display:flex;align-items:center;gap:6px;font-size:14px}

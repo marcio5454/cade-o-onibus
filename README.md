@@ -1,6 +1,6 @@
 # Cadê o Ônibus
 
-Mapa que mostra onde estão os ônibus agora, com busca por linha e atualização automática a cada 30 segundos. Funciona no celular e lembra a última linha buscada.
+Mapa que mostra onde estão os ônibus agora, com busca por linha e atualização automática (padrão de 5 segundos, ajustável na tela). Funciona no celular e lembra a última linha buscada.
 
 Começa pelo **Rio de Janeiro** (ônibus e BRT), usando os dados abertos de GPS da prefeitura.
 
