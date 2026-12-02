@@ -55,3 +55,10 @@ test('API filtra por linha', async () => {
   assert.equal((await get('/../server.js')).status, 404);
   servidor.close();
 });
+
+test('campos ausentes ficam vazios', () => {
+  const { decodificar } = require('../src/posicoes');
+  const v = decodificar(feedExemplo());
+  assert.equal(v[1].velocidade, null);
+  assert.equal(v[1].atualizado, null);
+});

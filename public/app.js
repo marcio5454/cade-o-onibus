@@ -7,6 +7,8 @@
   }).addTo(mapa);
   const camada = L.layerGroup().addTo(mapa);
   let fontes = [], linhaAtual = '', timer = null, primeiraVez = true;
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const lembrar = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hora = (ms) => (ms ? new Date(ms).toLocaleTimeString('pt-BR') : '—');
@@ -56,6 +58,7 @@
   }
 
   function iniciar() {
+    guardar('linha', linhaAtual); guardar('fonte', $('fonte').value);
     clearInterval(timer);
     primeiraVez = true;
     carregar();
@@ -78,6 +81,9 @@
   fetch('/api/fontes').then((r) => r.json()).then((lista) => {
     fontes = lista;
     $('fonte').innerHTML = lista.map((f) => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+    const f = lista.find((x) => x.id === lembrar('fonte'));
+    if (f) { $('fonte').value = f.id; mapa.setView(f.centro, 11); }
+    linhaAtual = lembrar('linha'); $('linha').value = linhaAtual;
     iniciar();
   });
 }

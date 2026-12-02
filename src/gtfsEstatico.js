@@ -5,7 +5,9 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const { lerCsv } = require('./csv');
 
-const PASTA_CACHE = process.env.CACHE_DIR || path.join(__dirname, '..', 'cache');
+// Na Vercel só a pasta temporária aceita escrita.
+const PASTA_CACHE = process.env.CACHE_DIR
+  || (process.env.VERCEL ? path.join(require('os').tmpdir(), 'gtfs') : path.join(__dirname, '..', 'cache'));
 const UM_DIA = 24 * 60 * 60 * 1000;
 const memoria = new Map(); // url -> { quando, dados }
 

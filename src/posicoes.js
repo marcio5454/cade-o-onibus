@@ -2,6 +2,7 @@
 const { transit_realtime: rt } = require('gtfs-realtime-bindings');
 const estatico = require('./gtfsEstatico');
 
+const tem = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const CACHE_MS = 20 * 1000; // a prefeitura atualiza a cada 30-60 s
 const cache = new Map(); // fonte.id -> { quando, veiculos }
 
@@ -15,7 +16,7 @@ function decodificar(buffer, dic = { rotas: {}, viagens: {} }) {
     const viagem = trip.tripId ? dic.viagens[trip.tripId] : null;
     const rotaId = trip.routeId || (viagem && viagem.rota) || '';
     const rota = dic.rotas[rotaId];
-    const ts = v.timestamp ? Number(v.timestamp) : null;
+    const ts = tem(v, 'timestamp') ? Number(v.timestamp) : null;
     lista.push({
       id: (v.vehicle && (v.vehicle.id || v.vehicle.label)) || e.id,
       linha: rota ? rota.linha : rotaId || (v.vehicle && v.vehicle.label) || '',
@@ -24,8 +25,8 @@ function decodificar(buffer, dic = { rotas: {}, viagens: {} }) {
       cor: rota ? rota.cor : null,
       lat: v.position.latitude,
       lon: v.position.longitude,
-      velocidade: v.position.speed != null ? Math.round(v.position.speed * 3.6) : null, // m/s -> km/h
-      direcao: v.position.bearing ?? null,
+      velocidade: tem(v.position, 'speed') ? Math.round(v.position.speed * 3.6) : null, // m/s -> km/h
+      direcao: tem(v.position, 'bearing') ? v.position.bearing : null,
       atualizado: ts ? ts * 1000 : null,
     });
   }
