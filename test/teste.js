@@ -73,3 +73,16 @@ test('campos ausentes ficam vazios', () => {
   assert.equal(v[1].velocidade, null);
   assert.equal(v[1].atualizado, null);
 });
+
+test('direção do ônibus: usa a do GPS, senão calcula pelo deslocamento', () => {
+  const { rumo, distancia, direcaoDoVeiculo } = require('../public/rumo');
+  assert.ok(Math.abs(rumo([-22.9, -43.2], [-22.8, -43.2]) - 0) < 0.5); // norte
+  assert.ok(Math.abs(rumo([-22.9, -43.2], [-22.9, -43.1]) - 90) < 0.5); // leste
+  assert.ok(Math.abs(rumo([-22.9, -43.2], [-23.0, -43.2]) - 180) < 0.5); // sul
+  assert.ok(Math.abs(distancia([-22.9, -43.2], [-22.8, -43.2]) - 11119) < 20);
+  assert.equal(direcaoDoVeiculo({ lat: 0, lon: 0, direcao: 370 }, null), 10);
+  const ant = { pos: [-22.9, -43.2], direcao: 45 };
+  assert.ok(Math.abs(direcaoDoVeiculo({ lat: -22.9, lon: -43.19, direcao: null }, ant) - 90) < 0.5);
+  assert.equal(direcaoDoVeiculo({ lat: -22.90001, lon: -43.2, direcao: null }, ant), 45); // parado: mantém
+  assert.equal(direcaoDoVeiculo({ lat: 0, lon: 0, direcao: null }, null), null);
+});

@@ -12,3 +12,9 @@ button{cursor:pointer;background:#13242e;color:#fff;border:0}
 #mapa{flex:1}
 .rotulo{background:#13242e;color:#fff;border-radius:6px;padding:1px 5px;font-weight:700;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 3px #0006;text-align:center}
 .config{display:flex;align-items:center;gap:6px;font-size:14px}
+.bus{position:relative}
+.bus-corpo{position:absolute;inset:4px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0007;display:flex;align-items:center;justify-content:center}
+.bus-seta{position:absolute;inset:0;transition:transform .6s ease;filter:drop-shadow(0 0 1px #fff)}
+.bus-seta[hidden]{display:none}
+.bus-seta::before{content:'';position:absolute;left:50%;top:-5px;margin-left:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid #13242e}
+.bus-linha{position:absolute;top:31px;left:50%;transform:translateX(-50%);background:#13242e;color:#fff;border-radius:6px;padding:0 4px;font-weight:700;font-size:11px;white-space:nowrap;border:1px solid #fff}
