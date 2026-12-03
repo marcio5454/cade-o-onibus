@@ -8,7 +8,7 @@
   let fontes = [], linhaAtual = '', timer = null, primeiraVez = true, rodada = 0, pedido = null;
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const lembrar = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-  const OPCOES = [5, 10, 15, 30, 60];
+  const OPCOES = [5, 10, 15, 60];
   let segundos = OPCOES.includes(Number(lembrar('segundos'))) ? Number(lembrar('segundos')) : 5;
   $('intervalo').innerHTML = OPCOES.map((n) => `<option value="${n}">${n} s</option>`).join('');
   $('intervalo').value = String(segundos);
