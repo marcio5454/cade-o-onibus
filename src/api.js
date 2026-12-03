@@ -1,6 +1,6 @@
 // Respostas da API, usadas pelo servidor local (server.js) e pela Vercel (pasta api/).
 const fontes = require('./fontes');
-const { buscar } = require('./posicoes');
+const { buscarComHora } = require('./posicoes');
 
 function json(res, status, dados) {
   res.statusCode = status;
@@ -18,10 +18,11 @@ async function listarVeiculos(req, res) {
   const fonte = fontes.find((f) => f.id === (url.searchParams.get('fonte') || fontes[0].id));
   if (!fonte) return json(res, 404, { erro: 'Fonte não encontrada' });
   try {
-    let veiculos = await buscar(fonte);
+    const { veiculos: todos, horaDados } = await buscarComHora(fonte);
+    let veiculos = todos;
     const linha = (url.searchParams.get('linha') || '').trim().toUpperCase();
     if (linha) veiculos = veiculos.filter((v) => String(v.linha).toUpperCase() === linha);
-    json(res, 200, { fonte: fonte.id, total: veiculos.length, veiculos });
+    json(res, 200, { fonte: fonte.id, total: veiculos.length, horaDados, veiculos });
   } catch (err) {
     console.error(err);
     json(res, 502, { erro: 'Não consegui ler os dados agora: ' + err.message });

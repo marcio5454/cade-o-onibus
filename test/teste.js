@@ -56,6 +56,17 @@ test('API filtra por linha', async () => {
   servidor.close();
 });
 
+test('não repete leitura em andamento e devolve a hora dos dados', async () => {
+  const { buscarComHora } = require('../src/posicoes');
+  let baixou = 0;
+  const baixar = async () => { baixou++; await new Promise((ok) => setTimeout(ok, 20)); return feedExemplo(); };
+  const fonte = { id: 'teste-hora', posicoes: 'http://x/vehicle-positions' };
+  const [a, b] = await Promise.all([buscarComHora(fonte, { baixar }), buscarComHora(fonte, { baixar })]);
+  assert.equal(baixou, 1);
+  assert.equal(a, b);
+  assert.equal(a.horaDados, 1764700000 * 1000);
+});
+
 test('campos ausentes ficam vazios', () => {
   const { decodificar } = require('../src/posicoes');
   const v = decodificar(feedExemplo());

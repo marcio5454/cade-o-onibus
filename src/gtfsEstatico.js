@@ -30,7 +30,8 @@ function montar(zipBuffer) {
   return { rotas, viagens };
 }
 
-async function carregar(url, baixar = defaultBaixar) {
+async function carregar(url, baixar) {
+  baixar = baixar || defaultBaixar;
   const m = memoria.get(url);
   if (m && Date.now() - m.quando < UM_DIA) return m.dados;
   const arquivo = path.join(PASTA_CACHE, Buffer.from(url).toString('base64url') + '.zip');

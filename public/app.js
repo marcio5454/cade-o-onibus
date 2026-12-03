@@ -5,7 +5,7 @@
     maxZoom: 19, attribution: '&copy; OpenStreetMap',
   }).addTo(mapa);
   const camada = L.layerGroup().addTo(mapa);
-  let fontes = [], linhaAtual = '', timer = null, primeiraVez = true;
+  let fontes = [], linhaAtual = '', timer = null, primeiraVez = true, rodada = 0, pedido = null;
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const lembrar = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const OPCOES = [5, 10, 15, 30, 60];
@@ -24,21 +24,43 @@
       `<br>Posição às ${esc(hora(v.atualizado))}`;
   }
 
+  // Busca os veículos e só agenda a próxima busca quando esta termina, assim os pedidos
+  // nunca se encavalam e uma resposta atrasada não sobrescreve uma mais nova.
   async function carregar() {
+    const minha = ++rodada;
+    clearTimeout(timer);
+    if (pedido) pedido.abort();
+    const ctrl = pedido = new AbortController();
     const fonte = $('fonte').value;
-    const q = new URLSearchParams({ fonte });
+    const q = new URLSearchParams({ fonte, _: Date.now() });
     if (linhaAtual) q.set('linha', linhaAtual);
+    const limite = setTimeout(() => ctrl.abort(), Math.max(segundos, 20) * 1000);
     try {
-      const r = await fetch('/api/veiculos?' + q);
+      const r = await fetch('/api/veiculos?' + q, { cache: 'no-store', signal: ctrl.signal });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro || r.status);
+      if (minha !== rodada) return;
       desenhar(d.veiculos);
-      $('info').textContent = `${d.total} veículo(s)${linhaAtual ? ' na linha ' + linhaAtual : ''} · atualizado às ${new Date().toLocaleTimeString('pt-BR')} · atualiza a cada ${segundos} s`;
+      const dados = d.horaDados ? ` · dados da prefeitura das ${hora(d.horaDados)}` : '';
+      $('info').textContent = `${d.total} veículo(s)${linhaAtual ? ' na linha ' + linhaAtual : ''} · atualizado às ${new Date().toLocaleTimeString('pt-BR')}${dados} · atualiza a cada ${segundos} s`;
       if (!linhaAtual) preencherLinhas(d.veiculos);
     } catch (e) {
-      $('info').textContent = 'Erro ao buscar dados: ' + e.message + ' (tento de novo em ' + segundos + ' s)';
+      if (minha !== rodada) return;
+      const motivo = e.name === 'AbortError' ? 'demorou demais' : e.message;
+      $('info').textContent = 'Erro ao buscar dados: ' + motivo + ' (tento de novo em ' + segundos + ' s)';
+    } finally {
+      clearTimeout(limite);
+      if (minha === rodada) {
+        pedido = null;
+        if (!document.hidden) timer = setTimeout(carregar, segundos * 1000);
+      }
     }
   }
+
+  // Com a aba escondida o navegador atrasa os relógios; ao voltar, atualiza na hora.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && $('fonte').value) carregar();
+  });
 
   // Mantém aberto o balão do ônibus que você está olhando quando o mapa se atualiza.
   let aberto = null, redesenhando = false;
@@ -73,10 +95,8 @@
 
   function iniciar() {
     guardar('linha', linhaAtual); guardar('fonte', $('fonte').value);
-    clearInterval(timer);
     primeiraVez = true;
     carregar();
-    timer = setInterval(carregar, segundos * 1000);
   }
 
   $('busca').addEventListener('submit', (e) => { e.preventDefault(); linhaAtual = $('linha').value.trim().toUpperCase(); iniciar(); });
